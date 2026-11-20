@@ -1,0 +1,106 @@
+<section class="hero">
+  <div class="kicker">azCloudOps Toolkit</div>
+  <h1>Workload Identity Federation Builder</h1>
+  <p>Let GitHub Actions sign in to Azure, AWS and Google Cloud without stored keys. Fill in your repository and get the exact commands, trust policy and workflow, with the July 2026 subject format handled for you.</p>
+  <div class="meta" id="meta"></div>
+</section>
+<main class="fed">
+  <form class="card" id="form" autocomplete="off" onsubmit="return false">
+    <h2 class="sec">1. Repository</h2>
+    <div class="row">
+      <div class="field"><label class="l" for="owner">GitHub owner</label><input type="text" id="owner" data-k="owner" placeholder="your-org"></div>
+      <div class="field"><label class="l" for="repo">Repository</label><input type="text" id="repo" data-k="repo" placeholder="your-repo"></div>
+    </div>
+    <div class="field"><span class="l">Subject format</span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="subjectFormat" value="immutable" data-k="subjectFormat">With numeric IDs</label>
+        <label><input type="radio" name="subjectFormat" value="name" data-k="subjectFormat">Names only</label>
+      </div>
+      <div class="hint">Repositories created, renamed or transferred after July 15, 2026, or opted in, use IDs. Check under the repository's Settings, Actions, OIDC.</div>
+    </div>
+    <div class="row" id="ids">
+      <div class="field"><label class="l" for="ownerId">Owner ID</label><input type="text" id="ownerId" data-k="ownerId" inputmode="numeric" placeholder="123456"></div>
+      <div class="field"><label class="l" for="repoId">Repository ID</label><input type="text" id="repoId" data-k="repoId" inputmode="numeric" placeholder="987654321"></div>
+    </div>
+    <div class="hint" id="idsHint" style="margin:-6px 0 14px">Find both with <code>gh api repos/OWNER/REPO --jq '.owner.id, .id'</code></div>
+
+    <h2 class="sec">2. Which workflows may sign in</h2>
+    <div class="field"><div class="seg" role="radiogroup">
+      <label><input type="radio" name="scope" value="environment" data-k="scope">Environment</label>
+      <label><input type="radio" name="scope" value="branch" data-k="scope">Branch</label>
+      <label><input type="radio" name="scope" value="tag" data-k="scope">Tag</label>
+      <label><input type="radio" name="scope" value="pull_request" data-k="scope">Pull requests</label>
+    </div><div class="hint">Environments with required reviewers are the safest choice for deployments.</div></div>
+    <div class="field" id="scopeValueField"><label class="l" for="scopeValue" id="scopeValueLabel">Environment name</label><input type="text" id="scopeValue" data-k="scopeValue"></div>
+
+    <h2 class="sec">3. Clouds</h2>
+    <div class="chips" style="margin-bottom:12px">
+      <label class="chip"><input type="checkbox" data-k="clouds.azure"> Azure</label>
+      <label class="chip"><input type="checkbox" data-k="clouds.aws"> AWS</label>
+      <label class="chip"><input type="checkbox" data-k="clouds.gcp"> Google Cloud</label>
+    </div>
+    <details open data-cloud="azure"><summary>Azure settings</summary>
+      <div class="field"><div class="seg"><label><input type="radio" name="azmode" value="managed-identity" data-k="azure.mode">Managed identity</label><label><input type="radio" name="azmode" value="app" data-k="azure.mode">App registration</label></div></div>
+      <div class="row">
+        <div class="field"><label class="l">Subscription ID</label><input type="text" data-k="azure.subscriptionId" placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div class="field"><label class="l">Resource group</label><input type="text" data-k="azure.resourceGroup"></div>
+        <div class="field az-mi"><label class="l">Location</label><input type="text" data-k="azure.location"></div>
+        <div class="field az-mi"><label class="l">Identity name</label><input type="text" data-k="azure.identityName"></div>
+        <div class="field az-app"><label class="l">App name</label><input type="text" data-k="azure.appName"></div>
+        <div class="field"><label class="l">Credential name</label><input type="text" data-k="azure.credentialName"></div>
+        <div class="field"><label class="l">Role</label><input type="text" data-k="azure.role"></div>
+        <div class="field"><label class="l">Role scope</label><select data-k="azure.roleScope"><option value="resource-group">Resource group</option><option value="subscription">Subscription</option></select></div>
+      </div>
+    </details>
+    <details open data-cloud="aws"><summary>AWS settings</summary>
+      <div class="row">
+        <div class="field"><label class="l">Account ID</label><input type="text" data-k="aws.accountId" inputmode="numeric" placeholder="111122223333"></div>
+        <div class="field"><label class="l">Role name</label><input type="text" data-k="aws.roleName"></div>
+        <div class="field"><label class="l">Region</label><input type="text" data-k="aws.region"></div>
+        <div class="field"><label class="l">Policy ARN</label><input type="text" data-k="aws.policyArn"></div>
+      </div>
+      <label class="small"><input type="checkbox" data-k="aws.createProvider"> Include the one-time OIDC provider setup for this account</label>
+    </details>
+    <details open data-cloud="gcp"><summary>Google Cloud settings</summary>
+      <div class="row">
+        <div class="field"><label class="l">Project ID</label><input type="text" data-k="gcp.projectId" placeholder="my-project"></div>
+        <div class="field"><label class="l">Project number</label><input type="text" data-k="gcp.projectNumber" inputmode="numeric" placeholder="1234567890"></div>
+        <div class="field"><label class="l">Pool ID</label><input type="text" data-k="gcp.poolId"></div>
+        <div class="field"><label class="l">Provider ID</label><input type="text" data-k="gcp.providerId"></div>
+        <div class="field"><label class="l">Role</label><input type="text" data-k="gcp.role"></div>
+      </div>
+      <div class="field"><div class="seg"><label><input type="radio" name="gcpaccess" value="direct" data-k="gcp.access">Direct resource access</label><label><input type="radio" name="gcpaccess" value="service-account" data-k="gcp.access">Impersonate a service account</label></div></div>
+      <div class="field gcp-sa"><label class="l">Service account email</label><input type="text" data-k="gcp.serviceAccount" placeholder="deployer@my-project.iam.gserviceaccount.com"></div>
+    </details>
+    <div class="chips no-print" style="margin-top:14px"><button type="button" id="example">Fill an example</button><button type="button" id="reset">Clear</button></div>
+  </form>
+
+  <section class="out" aria-live="polite">
+    <div class="card" style="border-top-color:var(--green)">
+      <span class="l">Subject your clouds will trust</span>
+      <pre class="code" id="subject"></pre>
+      <div id="findings"></div>
+      <div class="chips no-print" style="margin-top:12px"><button type="button" class="primary" id="dlmd">Download everything (.md)</button><button type="button" id="cpwf">Copy workflow</button></div>
+    </div>
+    <div id="outputs"></div>
+    <div class="callout small"><b>Before you run anything:</b> read each command, run it in a sandbox first, and grant read-only access until the pipeline works. In production, pin each action to a full commit SHA. <span id="sources"></span></div>
+  </section>
+</main>
+<style>
+main.fed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+main.fed .out{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 24px);overflow:auto}
+h2.sec{font-size:16px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--tint)}
+h2.sec:first-child{margin-top:0}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+details summary{font-weight:600;cursor:pointer}
+details[hidden]{display:none}
+details .row{margin-top:10px}
+.chip input{margin-right:4px;accent-color:var(--deep)}
+.finding{margin:8px 0 0;padding:8px 12px;border-radius:8px;font-size:14px;border-left:4px solid}
+.finding.error{background:#FFF6F5;border-color:var(--red)}.finding.warn{background:#FFF9EC;border-color:var(--yellow)}.finding.info{background:var(--tint);border-color:var(--blue)}
+.cloud{border-top-color:var(--blue)}
+.cloud h3{margin:0;font-size:18px}
+.cloud ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+code{font-family:var(--mono);font-size:.9em;background:var(--mist);padding:1px 5px;border-radius:4px}
+@media (max-width:980px){main.fed{grid-template-columns:minmax(0,1fr)}main.fed .out{position:static;max-height:none;overflow:visible}}
+</style>

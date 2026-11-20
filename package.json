@@ -1,0 +1,17 @@
+{
+  "name": "@azcloudops/toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free, open-source cloud and AI tools from azCloudOps: Cloud AI Service Map and Workload Identity Federation Builder.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs",
+    "check": "node --test test/*.test.js && node scripts/build.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "author": "Manoj Annavajjala (azCloudOps)",
+  "license": "MIT",
+  "homepage": "https://azcloudops.github.io/toolkit/",
+  "repository": { "type": "git", "url": "git+https://github.com/azCloudOps/toolkit.git" }
+}

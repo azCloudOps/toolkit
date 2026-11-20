@@ -1,0 +1,29 @@
+{
+  "dataVersion": "2026.11.0",
+  "lastReviewed": "2026-11-19",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "immutableSubjectsFrom": "2026-07-15",
+  "actions": {
+    "azure": "azure/login@v3",
+    "aws": "aws-actions/configure-aws-credentials@v6",
+    "gcp": "google-github-actions/auth@v3"
+  },
+  "audiences": {
+    "azure": "api://AzureADTokenExchange",
+    "aws": "sts.amazonaws.com"
+  },
+  "limits": {
+    "azureFederatedCredentialsPerIdentity": 20,
+    "gcpGoogleSubjectMaxBytes": 127
+  },
+  "sources": [
+    { "title": "GitHub Docs: OpenID Connect reference (subject formats)", "url": "https://docs.github.com/en/actions/reference/security/oidc" },
+    { "title": "GitHub Changelog: Immutable subject claims for GitHub Actions OIDC tokens", "url": "https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-GitHub-actions-oidc-tokens/" },
+    { "title": "Microsoft Learn: Migrate GitHub Actions federated credentials to immutable subjects", "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects" },
+    { "title": "Microsoft Learn: Configure an app to trust an external identity provider", "url": "https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust" },
+    { "title": "AWS IAM User Guide: Create a role for OpenID Connect federation", "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html" },
+    { "title": "GitHub Docs: Configuring OpenID Connect in Amazon Web Services", "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws" },
+    { "title": "Google Cloud: Workload Identity Federation with deployment pipelines", "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines" },
+    { "title": "azCloudOps: Workload identity federation, cloud access without stored keys", "url": "https://azcloudops.org/2026/11/10/workload-identity-federation/" }
+  ]
+}

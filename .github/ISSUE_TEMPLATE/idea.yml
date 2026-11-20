@@ -1,0 +1,15 @@
+name: Tool idea
+description: Suggest a new tool or a feature for an existing one
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What job are you trying to get done?
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options: [Architect, Platform or cloud engineer, Developer, Security or governance, FinOps, IT leader, Student or learner, Other]

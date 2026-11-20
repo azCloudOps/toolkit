@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta name="theme-color" content="#2F6FD6">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}icons/icon-192.png">
+<link rel="apple-touch-icon" href="{{ROOT}}icons/apple-touch-icon.png">
+<style>{{FONTS}}
+{{CSS}}</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="site">
+  <a class="brand" href="{{ROOT}}">azCloudOps <span>Toolkit</span></a>
+  <nav aria-label="Tools">
+    <a href="{{ROOT}}" {{NAV_HOME}}>All tools</a>
+    <a href="{{ROOT}}service-map/" {{NAV_MAP}}>Service Map</a>
+    <a href="{{ROOT}}identity-federation/" {{NAV_FED}}>Federation Builder</a>
+    <a href="https://azcloudops.github.io/ai-solution-blueprint/">AI Solution Blueprint</a>
+  </nav>
+</header>
+{{BODY}}
+<footer class="site">
+  Free and open source (MIT). Runs entirely in your browser; nothing you enter is sent anywhere.<br>
+  <a href="https://azcloudops.org">azcloudops.org</a> · <a href="https://azcloudops.org/products/">Products</a> · <a href="https://github.com/azCloudOps/toolkit">GitHub</a> · <a href="https://github.com/azCloudOps/toolkit/issues/new/choose">Report a correction</a>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+{{SCRIPTS}}
+</body>
+</html>

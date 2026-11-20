@@ -1,0 +1,38 @@
+name: Monthly data review
+on:
+  schedule:
+    - cron: "0 14 25 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  open-review-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Open review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NEXT=$(date -d "$(date +%Y-%m-01) +1 month" +%B\ %Y)
+          VERIFY=$(node -e "const d=require('./data/service-map.json');let n=0;for(const r of d.services)for(const p of ['azure','aws','gcp'])if(r[p]&&r[p].verify)n++;console.log(n)")
+          {
+            echo "Monthly data review for the $NEXT release (first Tuesday)."
+            echo
+            echo "Service Map"
+            echo "- [ ] Check provider release notes and this month's events for renames, retirements and status changes"
+            echo "- [ ] Confirm the $VERIFY service names flagged verify; set verify to false only for names checked this cycle"
+            echo "- [ ] Update thisMonth with the month's headline changes and their official source"
+            echo "- [ ] Add new renames with month and source"
+            echo
+            echo "Federation Builder"
+            echo "- [ ] Confirm current major versions of azure/login, aws-actions/configure-aws-credentials and google-github-actions/auth"
+            echo "- [ ] Re-read the GitHub OIDC reference for subject format changes"
+            echo
+            echo "Release"
+            echo "- [ ] Bump dataVersion and lastReviewed in both data files"
+            echo "- [ ] Update CHANGELOG"
+          } > body.md
+          gh label create data-review --color 4A86E8 --force >/dev/null 2>&1 || true
+          gh issue create --title "Data review: $NEXT release" --label data-review --body-file body.md

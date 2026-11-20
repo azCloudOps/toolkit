@@ -1,0 +1,45 @@
+<section class="hero">
+  <div class="kicker">azCloudOps Toolkit</div>
+  <h1>Free tools for cloud and AI teams</h1>
+  <p>Practical, open-source tools for the people who design, run and govern cloud and AI systems on Azure, AWS and Google Cloud. They run in your browser, send nothing anywhere, and get a reviewed update every month.</p>
+</section>
+<main>
+  <div class="grid">
+    <a class="card tool" href="service-map/">
+      <span class="kicker">Architecture</span>
+      <h2>Cloud AI Service Map</h2>
+      <p>The equivalent service on each cloud, with status and rename history. Find out what Vertex AI or Azure AI Studio is called today.</p>
+      <span class="go">Open the map</span>
+    </a>
+    <a class="card tool" href="identity-federation/" style="border-top-color:var(--green)">
+      <span class="kicker">Security and identity</span>
+      <h2>Workload Identity Federation Builder</h2>
+      <p>Exact commands, trust policy and workflow for keyless GitHub Actions sign-in to Azure, AWS and Google Cloud, including the 2026 subject format.</p>
+      <span class="go">Build my setup</span>
+    </a>
+    <a class="card tool" href="https://azcloudops.github.io/ai-solution-blueprint/" style="border-top-color:var(--yellow)">
+      <span class="kicker">AI architecture</span>
+      <h2>AI Solution Blueprint</h2>
+      <p>Design an enterprise AI solution from idea to production: pattern, architecture, governance controls, cost and readiness.</p>
+      <span class="go">Design a solution</span>
+    </a>
+  </div>
+  <h2 style="margin-top:36px">Coming next</h2>
+  <div class="grid">
+    <div class="card soon"><span class="kicker">January 2027</span><h3>AI Cost Guard</h3><p class="muted">Token cost estimates, spend caps and FOCUS budget exports for AI workloads.</p></div>
+    <div class="card soon"><span class="kicker">February 2027</span><h3>Ingress to Gateway API Converter</h3><p class="muted">Paste Ingress YAML and get Gateway API routes for your platform migration.</p></div>
+    <div class="card soon"><span class="kicker">March 2027</span><h3>Roadmap Radar Tracker</h3><p class="muted">A searchable list of cloud service changes: preview, generally available and retiring.</p></div>
+  </div>
+  <div class="callout green" style="margin-top:28px"><h3>Have an idea or a correction?</h3><p style="margin:0">Every tool is open source. <a href="https://github.com/azCloudOps/toolkit/issues/new/choose">Open an issue on GitHub</a> or read the articles behind the tools on <a href="https://azcloudops.org">azcloudops.org</a>.</p></div>
+</main>
+<style>
+a.tool{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:box-shadow .15s}
+a.tool:hover{box-shadow:0 6px 20px rgba(27,42,65,.10)}
+.tool h2{margin:6px 0 8px;font-size:20px}
+.tool p{margin:0 0 14px;color:var(--muted);flex:1}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--kicker)}
+.go{font-weight:600;color:var(--deep)}
+.soon{border-top-color:var(--border);background:var(--mist)}
+.soon h3{margin:6px 0 6px}
+.soon p{margin:0}
+</style>
