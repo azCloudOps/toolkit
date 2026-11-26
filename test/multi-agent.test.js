@@ -81,3 +81,9 @@ test("exports render without gaps", () => {
   assert.ok(man.limits.maxCostPerRequestUSD > 0);
   assert.ok(M.toMermaid(d).startsWith("flowchart TB"));
 });
+
+test("OWASP references use the current 2026 numbering", () => {
+  const refs = kb.controls.flatMap((c) => c.refs).filter((r) => r.startsWith("OWASP"));
+  assert.ok(refs.length > 0);
+  for (const r of refs) assert.match(r, /^OWASP LLM(0[1-9]|10):2026$/, r);
+});
