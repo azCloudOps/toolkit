@@ -31,6 +31,7 @@ function page({ title, desc, rootRel, nav, body, scripts }) {
     .replace("{{NAV_HOME}}", navAttr("home"))
     .replace("{{NAV_MAP}}", navAttr("map"))
     .replace("{{NAV_FED}}", navAttr("fed"))
+    .replace("{{NAV_MAK}}", navAttr("mak"))
     .replace("{{FONTS}}", () => fonts())
     .replace("{{CSS}}", () => read("site/shared/brand.css"))
     .replace("{{BODY}}", () => body)
@@ -42,7 +43,7 @@ export function buildAll() {
   return {
     "index.html": page({
       title: "azCloudOps Toolkit | Free cloud and AI tools",
-      desc: "Free, open-source tools for cloud and AI teams on Azure, AWS and Google Cloud: Cloud AI Service Map, Workload Identity Federation Builder and AI Solution Blueprint.",
+      desc: "Free, open-source tools for cloud and AI teams on Azure, AWS and Google Cloud: Cloud AI Service Map, Workload Identity Federation Builder, Autonomous Multi-Agent Utility System for Unified Knowledge and AI Solution Blueprint.",
       rootRel: "./", nav: "home", body: read("site/home/body.html"), scripts: [toast].filter(Boolean)
     }),
     "service-map/index.html": page({
@@ -56,6 +57,12 @@ export function buildAll() {
       desc: "Generate keyless GitHub Actions sign-in for Azure, AWS and Google Cloud: exact CLI commands, trust policy and workflow, including the 2026 immutable subject format.",
       rootRel: "../", nav: "fed", body: read("site/identity-federation/body.html"),
       scripts: [`const FEDERATION_META = ${safe(json("data/federation.json"))};`, moduleAsScript(read("src/federation.js"), "Federation"), read("site/identity-federation/app.js")]
+    }),
+    "multi-agent-knowledge/index.html": page({
+      title: "Autonomous Multi-Agent Utility System for Unified Knowledge | azCloudOps",
+      desc: "Design a multi-agent AI system that unifies documents, tickets, code, data and conversations: pattern, agent roles, architecture on Azure, AWS or Google Cloud, governance and cost. Free and private.",
+      rootRel: "../", nav: "mak", body: read("site/multi-agent-knowledge/body.html"),
+      scripts: [`const SERVICE_MAP = ${safe(json("data/service-map.json"))};`, `const MULTI_AGENT_KB = ${safe(json("data/multi-agent.json"))};`, moduleAsScript(read("src/multi-agent.js"), "MultiAgent"), read("site/multi-agent-knowledge/app.js")]
     })
   };
 }
@@ -70,4 +77,4 @@ for (const [rel, html] of Object.entries(pages)) {
 mkdirSync(join(out, "icons"), { recursive: true });
 for (const f of readdirSync(join(root, "site/shared")).filter((f) => f.endsWith(".png"))) copyFileSync(join(root, "site/shared", f), join(out, "icons", f));
 writeFileSync(join(out, "404.html"), pages["index.html"]);
-writeFileSync(join(out, "data.json"), JSON.stringify({ serviceMap: json("data/service-map.json").dataVersion, federation: json("data/federation.json").dataVersion }));
+writeFileSync(join(out, "data.json"), JSON.stringify({ serviceMap: json("data/service-map.json").dataVersion, federation: json("data/federation.json").dataVersion, multiAgent: json("data/multi-agent.json").dataVersion }));

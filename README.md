@@ -8,6 +8,7 @@ Free, open-source tools for people who design, run and govern cloud and AI syste
 |---|---|
 | [Cloud AI Service Map](https://azcloudops.github.io/toolkit/service-map/) | The equivalent AI and cloud service on each provider, with current names, status and rename history. Search by old or new name. |
 | [Workload Identity Federation Builder](https://azcloudops.github.io/toolkit/identity-federation/) | Exact commands, trust policy and workflow for keyless GitHub Actions sign-in to Azure, AWS and Google Cloud, including the immutable subject format GitHub applies to repositories created after July 15, 2026. |
+| [Autonomous Multi-Agent Utility System for Unified Knowledge](https://azcloudops.github.io/toolkit/multi-agent-knowledge/) | Design a team of AI agents that unifies documents, wikis, tickets, code, data and conversations: recommended pattern, every agent's role, model tier and access, architecture on Azure, AWS, Google Cloud or portable open source, governance controls mapped to OWASP and NIST, evaluation targets and run cost. Exports a design document, an agent manifest (JSON), an SVG diagram and Mermaid. |
 | [AI Solution Blueprint](https://github.com/azCloudOps/ai-solution-blueprint) | Design an enterprise AI solution from idea to production. Separate repository. |
 
 ## How it is built
@@ -15,11 +16,13 @@ Free, open-source tools for people who design, run and govern cloud and AI syste
 ```
 data/service-map.json     Service equivalents, statuses and rename history (reviewed monthly)
 data/federation.json      Issuer, audiences, action versions and sources for the Federation Builder
+data/multi-agent.json     Goals, sources, patterns, agent roles, controls and metrics for the multi-agent designer
 src/service-map.js        Search, filter, CSV export and data validation
 src/federation.js         Subject builder, safety checks and command generators
+src/multi-agent.js        Pattern scoring, agent roster, limits, cost, controls and exports
 site/                     Page templates, shared brand styles and fonts
 scripts/build.mjs         Builds dist/: one self-contained HTML file per tool
-test/                     Tests for both tools and the data files
+test/                     Tests for every tool and the data files
 ```
 
 No dependencies. Node.js 20 or later:

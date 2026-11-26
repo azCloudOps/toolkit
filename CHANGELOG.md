@@ -2,11 +2,12 @@
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-19
+## [1.0.0] - 2026-11-26
 
-Service Map data 2026.11.0 and Federation Builder data 2026.11.0, reviewed 2026-11-19.
+Service Map data 2026.11.0, Federation Builder data 2026.11.0 and multi-agent data 2026.11.0, reviewed 2026-11-26.
 
 ### Added
 - Toolkit home page linking every azCloudOps tool.
 - Cloud AI Service Map: 40 capabilities across 11 categories on Azure, AWS and Google Cloud; search by current or former name; status and verify flags; 15 tracked renames; Microsoft Ignite 2026 highlights; CSV and JSON download; mobile card layout.
 - Workload Identity Federation Builder: GitHub Actions to Azure (managed identity or app registration), AWS (IAM OIDC provider and role) and Google Cloud (workload identity pool, direct access or service account impersonation); name-based and immutable ID-based subjects; environment, branch, tag and pull request scopes; safety checks for wildcards, broad roles and the Google Cloud 127-byte subject limit; workflow YAML with current action versions; Markdown download.
+- Autonomous Multi-Agent Utility System for Unified Knowledge: a designer for multi-agent knowledge systems. Four goals, seven source families, four patterns (single agent, supervisor with specialists, planner and researchers, curator pipeline) scored with reasons; an agent roster with role, model tier, data access and tools; three autonomy levels with approval and action limits; step, hop, time and spend limits per request; per-agent cost with editable rates; platform mapping to Azure, AWS, Google Cloud or portable open source using the Service Map; MCP, A2A and OpenTelemetry guidance; governance controls with OWASP and NIST references; evaluation metrics; Markdown, JSON agent manifest, SVG and Mermaid exports.

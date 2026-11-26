@@ -1,0 +1,114 @@
+{
+  "dataVersion": "2026.11.0",
+  "lastReviewed": "2026-11-26",
+  "goals": [
+    { "id": "answer", "label": "Answer questions across our knowledge", "example": "One assistant that answers from policies, wikis, tickets and data with citations" },
+    { "id": "research", "label": "Research and synthesize", "example": "Compare sources, build briefings, write cited reports" },
+    { "id": "maintain", "label": "Keep knowledge current", "example": "Find stale, duplicate or conflicting content and propose fixes" },
+    { "id": "operate", "label": "Answer and take action", "example": "Resolve requests by reading knowledge and updating systems" }
+  ],
+  "sources": [
+    { "id": "documents", "label": "Documents and file shares", "examples": "SharePoint, OneDrive, Google Drive, Amazon S3", "agent": "documents" },
+    { "id": "wiki", "label": "Wikis and knowledge bases", "examples": "Confluence, Notion, ServiceNow Knowledge", "agent": "documents" },
+    { "id": "tickets", "label": "Tickets and cases", "examples": "ServiceNow, Jira, Zendesk", "agent": "tickets" },
+    { "id": "code", "label": "Code and runbooks", "examples": "GitHub, Azure DevOps, GitLab", "agent": "code" },
+    { "id": "data", "label": "Databases and warehouses", "examples": "SQL, BigQuery, Microsoft Fabric, Redshift", "agent": "data" },
+    { "id": "chat", "label": "Chat and email", "examples": "Microsoft Teams, Slack, Outlook", "agent": "conversations" },
+    { "id": "web", "label": "Public web and vendor docs", "examples": "Product documentation, standards, release notes", "agent": "web" }
+  ],
+  "patterns": [
+    { "id": "single", "name": "Single agent with tools", "summary": "One agent calls retrieval tools for every source. The simplest system and the baseline every multi-agent design must beat.", "watchOut": "Prompt and toolset grow with every source; quality drops once one agent juggles many tools and permissions.", "complexity": 1 },
+    { "id": "supervisor", "name": "Supervisor with specialist agents", "summary": "An orchestrator routes each request to specialist agents that each own one family of sources, then a synthesizer merges their findings with citations.", "watchOut": "Every hop adds latency and cost. Keep specialists few and route only when the source is relevant.", "complexity": 2 },
+    { "id": "planner", "name": "Planner, researchers and critic", "summary": "A planner breaks a question into sub-questions, researcher agents work them in parallel, and a critic checks every claim against its sources before the answer ships.", "watchOut": "The most expensive pattern. Cap steps and tokens per task and stop when the critic is satisfied.", "complexity": 3 },
+    { "id": "curator", "name": "Event-driven knowledge curators", "summary": "Curator agents react to content changes, keep the index fresh, flag stale or conflicting content and propose fixes for human approval.", "watchOut": "Curators change your knowledge base. Every write needs an owner, an approval step and an audit trail.", "complexity": 2 }
+  ],
+  "agents": {
+    "orchestrator": { "name": "Orchestrator", "role": "Understands the request, routes it to the right specialists, enforces step and cost limits, and returns one answer.", "tier": "large", "access": "No direct data access" },
+    "planner": { "name": "Planner", "role": "Breaks complex questions into sub-questions and decides which researchers to call.", "tier": "large", "access": "No direct data access" },
+    "documents": { "name": "Documents specialist", "role": "Searches documents and wikis with the user's permissions and returns passages with citations.", "tier": "small", "access": "Read only, permission-trimmed search index" },
+    "tickets": { "name": "Tickets specialist", "role": "Finds similar tickets, known fixes and resolution history.", "tier": "small", "access": "Read only, scoped to the user's queues" },
+    "code": { "name": "Code and runbook specialist", "role": "Searches repositories, runbooks and configuration for how things actually work.", "tier": "small", "access": "Read only, repositories the user can see" },
+    "data": { "name": "Data specialist", "role": "Answers numeric questions by writing and running read-only queries against approved views.", "tier": "large", "access": "Read only, approved views with row-level security" },
+    "conversations": { "name": "Conversations specialist", "role": "Finds decisions and answers buried in chat and email threads the user can access.", "tier": "small", "access": "Read only, the user's own channels and mailboxes" },
+    "web": { "name": "Web specialist", "role": "Checks public documentation and release notes for current facts.", "tier": "small", "access": "Allow-listed public domains only" },
+    "synthesizer": { "name": "Synthesizer", "role": "Merges findings into one answer, resolves conflicts between sources and cites every claim.", "tier": "large", "access": "Findings only" },
+    "critic": { "name": "Critic", "role": "Checks each claim against its cited source, rejects unsupported answers and asks for another pass.", "tier": "large", "access": "Findings only" },
+    "curator": { "name": "Curator", "role": "Watches content changes, refreshes the index, and flags stale, duplicate or conflicting content with a proposed fix.", "tier": "small", "access": "Read sources; write proposals only" },
+    "action": { "name": "Action agent", "role": "Turns an approved plan into changes in business systems through scoped tools.", "tier": "large", "access": "Write, scoped tools, approval required" }
+  },
+  "platformRows": {
+    "runtime": "agent-runtime",
+    "framework": "agent-framework",
+    "tools": "agent-tools",
+    "identity": "agent-identity",
+    "retrieval": "enterprise-search",
+    "vectors": "vector-store",
+    "models": "model-catalog",
+    "routing": "model-routing",
+    "guardrails": "guardrails",
+    "evaluation": "agent-eval",
+    "observability": "observability"
+  },
+  "portable": {
+    "runtime": "Containerised agents on Kubernetes",
+    "framework": "One open framework (for example LangGraph, Microsoft Agent Framework, ADK or Strands)",
+    "tools": "Model Context Protocol (MCP) servers behind an allow list",
+    "identity": "One workload identity per agent through your OIDC provider",
+    "retrieval": "OpenSearch or PostgreSQL full-text plus vectors",
+    "vectors": "PostgreSQL with pgvector",
+    "models": "Two or more model providers behind an LLM gateway",
+    "routing": "LLM gateway routing rules",
+    "guardrails": "Guardrail checks at the gateway",
+    "evaluation": "Evaluation harness in CI with a golden question set",
+    "observability": "OpenTelemetry GenAI semantic conventions to any backend"
+  },
+  "protocols": [
+    { "name": "Model Context Protocol (MCP)", "use": "Agents call tools and data sources through MCP servers.", "url": "https://modelcontextprotocol.io/" },
+    { "name": "Agent2Agent (A2A)", "use": "Agents built on different platforms call each other through a standard protocol.", "url": "https://a2a-protocol.org/" },
+    { "name": "OpenTelemetry GenAI conventions", "use": "Every agent step, tool call and token count lands in one trace.", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/" }
+  ],
+  "controls": [
+    { "id": "agent-identity", "title": "Give every agent its own identity; never share one credential across agents", "refs": ["OWASP LLM06"] },
+    { "id": "least-privilege", "title": "Grant each specialist read access only to its own sources, trimmed to the user's permissions", "refs": ["OWASP LLM02", "OWASP LLM08"] },
+    { "id": "on-behalf-of", "title": "Retrieve on behalf of the signed-in user so agents never see more than the user could", "refs": ["OWASP LLM02"] },
+    { "id": "injection", "title": "Treat retrieved content and tool descriptions as untrusted input; scan for prompt injection", "refs": ["OWASP LLM01"] },
+    { "id": "mcp-allowlist", "title": "Allow-list MCP servers and pin their versions", "refs": ["OWASP LLM03"] },
+    { "id": "step-limit", "title": "Cap steps, agent hops and wall-clock time per request", "refs": ["OWASP LLM10"] },
+    { "id": "cost-limit", "title": "Cap tokens and spend per request, per user and per month", "refs": ["OWASP LLM10"] },
+    { "id": "citations", "title": "Require a citation for every claim and refuse when sources are silent", "refs": ["OWASP LLM09"] },
+    { "id": "tracing", "title": "Trace every agent step, tool call and handoff with one correlation ID", "refs": ["NIST AI RMF: Measure"] },
+    { "id": "kill-switch", "title": "Provide a kill switch per agent and for the whole system", "refs": ["OWASP LLM06"] },
+    { "id": "audit", "title": "Keep tamper-evident logs of inputs, outputs, tool calls and approvals", "refs": ["EU AI Act Art. 12"], "minAutonomy": "propose" },
+    { "id": "approval", "title": "Require human approval before any write or external message", "refs": ["OWASP LLM06", "EU AI Act Art. 14"], "minAutonomy": "propose" },
+    { "id": "write-scope", "title": "Limit write tools to named actions with input validation, never raw API access", "refs": ["OWASP LLM05", "OWASP LLM06"], "minAutonomy": "propose" },
+    { "id": "rate-actions", "title": "Rate-limit actions per agent and alert on unusual volume", "refs": ["OWASP LLM06"], "minAutonomy": "act" },
+    { "id": "rollback", "title": "Make every autonomous action reversible, with a tested rollback", "refs": ["NIST AI RMF: Manage"], "minAutonomy": "act" },
+    { "id": "pii", "title": "Redact personal data from prompts, memory and logs", "refs": ["OWASP LLM02", "GDPR Art. 25"], "sensitivity": ["confidential", "regulated"] },
+    { "id": "memory-scope", "title": "Scope agent memory per user and expire it; never share memory across users", "refs": ["OWASP LLM02"], "sensitivity": ["confidential", "regulated"] },
+    { "id": "dpia", "title": "Complete a privacy impact assessment before the pilot", "refs": ["GDPR Art. 35"], "sensitivity": ["regulated"] }
+  ],
+  "metrics": [
+    { "name": "Answer correctness on a golden question set", "target": "Agreed threshold before each release" },
+    { "name": "Citation accuracy", "target": "Every claim traces to the passage that supports it" },
+    { "name": "Routing accuracy", "target": "The orchestrator picks the right specialists for the question" },
+    { "name": "Correct refusal rate", "target": "Says it does not know when no source answers" },
+    { "name": "Steps and cost per request", "target": "Stable or falling release over release" },
+    { "name": "p95 latency", "target": "Set per channel, for example under 10 seconds for chat" },
+    { "name": "Permission leak tests", "target": "Zero answers that use content the user cannot open" },
+    { "name": "Multi-agent gain over single agent", "target": "Higher quality than the single-agent baseline, or do not split" }
+  ],
+  "costDefaults": {
+    "note": "Example placeholder rates only. Replace them with your contracted prices.",
+    "large": { "inputPer1M": 2.5, "outputPer1M": 10 },
+    "small": { "inputPer1M": 0.25, "outputPer1M": 1 },
+    "inputTokens": 3000,
+    "outputTokens": 400
+  },
+  "references": [
+    { "title": "OWASP Top 10 for LLM Applications", "url": "https://genai.owasp.org/llm-top-10/" },
+    { "title": "NIST AI Risk Management Framework", "url": "https://www.nist.gov/itl/ai-risk-management-framework" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/" },
+    { "title": "Agent2Agent protocol", "url": "https://a2a-protocol.org/" },
+    { "title": "OpenTelemetry semantic conventions for generative AI", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/" }
+  ]
+}
