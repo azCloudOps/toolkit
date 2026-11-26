@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Social preview images (1200x627) and Open Graph, Twitter and canonical tags on every page, so links shared on LinkedIn and other networks show a branded card.
+
 ## [1.0.0] - 2026-11-26
 
 Service Map data 2026.11.0, Federation Builder data 2026.11.0 and multi-agent data 2026.11.0, reviewed 2026-11-26.
