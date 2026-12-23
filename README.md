@@ -1,6 +1,6 @@
 # azCloudOps Toolkit
 
-Free, open-source tools for people who design, run and govern cloud and AI systems on Microsoft Azure, AWS and Google Cloud. Every tool runs entirely in your browser, sends nothing anywhere, and gets a reviewed data update every month.
+Free, open-source tools for people who design, run and govern cloud and AI systems on Microsoft Azure, AWS and Google Cloud. Every web tool runs entirely in your browser, sends nothing anywhere, and gets a reviewed data update every month. The Agent Lifecycle Audit is a command line tool that connects to your own Microsoft tenant.
 
 **Open the toolkit: https://azcloudops.github.io/toolkit/**
 
@@ -9,6 +9,7 @@ Free, open-source tools for people who design, run and govern cloud and AI syste
 | [Cloud AI Service Map](https://azcloudops.github.io/toolkit/service-map/) | The equivalent AI and cloud service on each provider, with current names, status and rename history. Search by old or new name. |
 | [Workload Identity Federation Builder](https://azcloudops.github.io/toolkit/identity-federation/) | Exact commands, trust policy and workflow for keyless GitHub Actions sign-in to Azure, AWS and Google Cloud, including the immutable subject format GitHub applies to repositories created after July 15, 2026. |
 | [Autonomous Multi-Agent Utility System for Unified Knowledge](https://azcloudops.github.io/toolkit/multi-agent-knowledge/) | Design a team of AI agents that unifies documents, wikis, tickets, code, data and conversations: recommended pattern, every agent's role, model tier and access, architecture on Azure, AWS, Google Cloud or portable open source, governance controls mapped to OWASP and NIST, evaluation targets and run cost. Exports a design document, an agent manifest (JSON), an SVG diagram and Mermaid. |
+| [Agent Lifecycle Audit](tools/agent-lifecycle/README.md) | Command line tool for Power Platform administrators: find orphaned and unused Copilot Studio agents in every environment, ask the owner by email, and delete only after a 30-day notice period. |
 | [AI Solution Blueprint](https://github.com/azCloudOps/ai-solution-blueprint) | Design an enterprise AI solution from idea to production. Separate repository. |
 
 ## How it is built
@@ -20,6 +21,8 @@ data/multi-agent.json     Goals, sources, patterns, agent roles, controls and me
 src/service-map.js        Search, filter, CSV export and data validation
 src/federation.js         Subject builder, safety checks and command generators
 src/multi-agent.js        Pattern scoring, agent roster, limits, cost, controls and exports
+src/agent-lifecycle.js    Decision rules, notices and reports for the Agent Lifecycle Audit
+tools/agent-lifecycle/    Command line tool, sign-in and Microsoft API calls
 site/                     Page templates, shared brand styles and fonts
 scripts/build.mjs         Builds dist/: one self-contained HTML file per tool
 test/                     Tests for every tool and the data files

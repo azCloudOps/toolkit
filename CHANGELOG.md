@@ -4,6 +4,7 @@
 
 ### Added
 - Social preview images (1200x627) and Open Graph, Twitter and canonical tags on every page, so links shared on LinkedIn and other networks show a branded card.
+- Agent Lifecycle Audit: a command line tool that finds orphaned and unused Copilot Studio agents across all environments, emails the owner, manager or governance contact, and deletes only after a 30-day notice period with usage checked again. Not yet run against a live tenant.
 
 ### Changed
 - Autonomous Multi-Agent Utility System for Unified Knowledge: governance controls now cite the OWASP Top 10 for LLM Applications 2026 (published August 2026), which renumbered most risks. References read, for example, OWASP LLM03:2026 for Excessive Agency (LLM06 in 2025).

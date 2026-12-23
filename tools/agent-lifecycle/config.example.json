@@ -1,0 +1,14 @@
+{
+  "tenantId": "00000000-0000-0000-0000-000000000000",
+  "clientId": "00000000-0000-0000-0000-000000000000",
+  "organization": "Contoso",
+  "fallbackContact": "ai-governance@contoso.com",
+  "replyTo": "ai-governance@contoso.com",
+  "inactiveDays": 30,
+  "noticeDays": 30,
+  "keepDays": 180,
+  "maxDeletesPerRun": 25,
+  "deleteUnverifiedOnSilence": false,
+  "protectAgents": [],
+  "protectEnvironments": []
+}
