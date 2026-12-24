@@ -13,7 +13,7 @@ const guid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const settings = { tenantId: guid(900), clientId: guid(901), fallbackContact: "governance@example.com", replyTo: "agents@example.com" };
 const config = L.checkConfig(settings);
 const evidence = { dataverse: "present", fullAccess: true, loggingProven: true, modifiedAt: ago(90), lastConversation: null };
-const agent = (x = {}) => ({ id: guid(1), environmentId: "env-1", environment: "Prod", name: "HR helper", createdIn: "Copilot Studio", managed: false, createdAt: ago(200), publishedAt: ago(100), owner: { status: "active", mail: "ana@example.com" }, ...x, evidence: { ...evidence, ...x.evidence } });
+const agent = (x = {}) => ({ id: guid(1), environmentId: "env-1", environment: "Prod", name: "HR helper", createdIn: "Copilot Studio", managed: false, channels: ["Demo Website"], createdAt: ago(200), publishedAt: ago(100), owner: { status: "active", mail: "ana@example.com" }, ...x, evidence: { ...evidence, ...x.evidence } });
 const notice = (a, x = {}) => ({ ...L.newNotice(a, L.decide(a, null, config, NOW), config, NOW), ...x });
 const later = (d) => NOW + d * DAY;
 const action = (a, n, t = NOW, c = config) => L.decide(a, n, c, t).action;
@@ -25,6 +25,9 @@ test("usage needs proof before an agent counts as unused", () => {
   assert.equal(u({ evidence: { modifiedAt: ago(3) } }), "recent");
   assert.equal(u({ evidence: { loggingProven: false } }), "quiet");
   assert.equal(u({ createdIn: "" }), "quiet");
+  for (const c of ["Teams", "Teams and Microsoft Copilot", "Microsoft 365 and Microsoft Teams"]) assert.equal(u({ channels: [c] }), "quiet", c);
+  assert.equal(u({ channels: null }), "quiet", "published, but channels not reported");
+  assert.equal(u({ channels: null, publishedAt: null }), "unused", "a draft has no channels");
   assert.equal(u({ createdIn: "Microsoft 365 Copilot Agent Builder" }), "unknown");
   assert.equal(u({ evidence: { fullAccess: false } }), "unknown");
   assert.equal(u({ evidence: { dataverse: "unavailable" } }), "unknown");
@@ -59,6 +62,19 @@ test("silence deletes only after the full notice period and only with proof", ()
   assert.equal(action(quiet, qn, later(31), { ...config, deleteUnverifiedOnSilence: true }), "needs-answer");
   // Proof lost after the notice.
   assert.equal(action(quiet, n, later(31)), "needs-answer");
+});
+
+test("an agent on the Copilot channel is never deleted on silence", () => {
+  const risky = { ...config, deleteUnverifiedOnSilence: true }, a = agent({ channels: ["Teams"] }), n = L.newNotice(a, L.decide(a, null, risky, NOW), risky, NOW);
+  assert.equal(n.silenceDeletes, false);
+  assert.equal(action(a, n, later(31), risky), "needs-answer");
+  assert.equal(action(a, { ...n, silenceDeletes: true }, later(31), risky), "needs-answer", "also for notices sent before this rule");
+  assert.equal(action(a, { ...n, answer: "delete" }, later(31), risky), "delete");
+});
+
+test("channels are read from every inventory shape", () => {
+  const read = (channels) => L.normalizeAgent({ name: guid(1), properties: { environmentId: "e", channels } }).channels;
+  assert.deepEqual([["Teams"], '["Teams"]', "Teams", undefined].map(read), [["Teams"], ["Teams"], ["Teams"], null]);
 });
 
 test("keep, use, change, new owner and lost evidence all stop a deletion", () => {
@@ -96,11 +112,11 @@ test("config and CSV guards", () => {
 
 // A small fake tenant: agent 1 unused, 2 orphaned with no active manager, 3 in use, 4 owner has no usage evidence.
 function tenant() {
-  const s = { now: NOW, calls: [], mails: [], deleted: new Set(), talk: { 3: 1 }, deleteStatus: 200, reallyDelete: true, mailStatus: 202, total: null };
+  const s = { now: NOW, calls: [], mails: [], deleted: new Set(), talk: { 3: 1 }, deleteStatus: 200, reallyDelete: true, mailStatus: 202, total: null, createdIn: "Copilot Studio" };
   const owners = { 1: 11, 2: 12, 3: 11, 4: 11 };
   const users = { [guid(11)]: { displayName: "Ana", mail: "ana@example.com", accountEnabled: true }, [guid(12)]: { displayName: "Leaver", mail: "gone@example.com", accountEnabled: false } };
   const json = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status });
-  const row = (n) => ({ name: guid(n), type: "microsoft.copilotstudio/agents", properties: { displayName: `Agent ${n}`, environmentId: n === 4 ? "env-hidden" : "env-1", ownerId: guid(owners[n]), createdIn: "Copilot Studio", createdAt: ago(200), lastPublishedAt: ago(100) } });
+  const row = (n) => ({ name: guid(n), type: "microsoft.copilotstudio/agents", properties: { displayName: `Agent ${n}`, environmentId: n === 4 ? "env-hidden" : "env-1", ownerId: guid(owners[n]), createdIn: s.createdIn, channels: ["Demo Website"], createdAt: ago(200), lastPublishedAt: ago(100) } });
   s.fetch = async (url, init) => {
     const u = new URL(url), path = decodeURIComponent(u.pathname), filter = u.searchParams.get("$filter") || "", order = u.searchParams.get("$orderby") || "";
     s.calls.push(`${init.method} ${u.host}${path}`);
@@ -120,6 +136,7 @@ function tenant() {
     }
     if (path.endsWith("/botcomponents")) return json(200, { value: [{ modifiedon: ago(95) }] });
     const bot = path.match(/\/bots\(([^)]+)\)$/);
+    if (bot && init.method === "DELETE") { if (s.reallyDelete && s.deleteStatus < 300) s.deleted.add(bot[1]); return json(s.deleteStatus, {}); }
     if (bot) return s.deleted.has(bot[1]) ? json(404, {}) : json(200, { modifiedon: ago(96), publishedon: ago(100), ismanaged: false });
     if (path.endsWith("/manager")) return json(404, {});
     if (path === "/v1.0/me/sendMail") { if (s.mailStatus === 202) s.mails.push(JSON.parse(init.body)); return json(s.mailStatus, s.mailStatus === 202 ? undefined : { error: { message: "nope" } }); }
@@ -169,7 +186,19 @@ test("full cycle: notify, keep one, delete the other after 30 days", async () =>
   assert.equal(await s.run("cleanup", "--delete", "--expect", "1"), 0);
   assert.deepEqual([...s.deleted], [guid(1)]);
   assert.equal(s.statusOf(1), "deleted");
-  assert.ok(s.calls.includes(`DELETE api.powerplatform.com/copilotstudio/environments/env-1/bots/${guid(1)}/api/botAdminOperations`));
+  assert.ok(s.calls.includes(`DELETE contoso.crm.dynamics.com/api/data/v9.2/bots(${guid(1)})`));
+  assert.ok(!s.calls.some((c) => c.startsWith("DELETE api.powerplatform.com")));
+});
+
+test("an Agent Builder agent is deleted through the Power Platform API", async () => {
+  const s = tenant();
+  s.createdIn = "Microsoft Copilot Agent Builder";
+  await s.run("notify", "--send");
+  const { ref } = Object.values(s.ledger().notices).find((n) => n.agentId === guid(2));
+  await s.run("respond", "--ref", ref, "--answer", "delete");
+  s.now = later(31);
+  assert.equal(await s.run("cleanup", "--delete", "--expect", "1"), 0);
+  assert.deepEqual(s.calls.filter((c) => c.startsWith("DELETE")), [`DELETE api.powerplatform.com/copilotstudio/environments/env-1/bots/${guid(2)}/api/botAdminOperations`]);
 });
 
 test("a conversation during the notice period cancels it", async () => {
@@ -193,6 +222,7 @@ test("a success code without a real deletion is not reported as deleted", async 
   s.deleteStatus = 403;
   assert.equal(await s.run("cleanup", "--delete", "--expect", "2"), 1);
   assert.equal(s.statusOf(1), "delete-failed");
+  assert.ok(s.logs.some((l) => /^Not deleted: Agent 1: .*Delete it by hand in Copilot Studio/.test(l)));
 });
 
 test("unsent mail starts no countdown, and a partial inventory stops the run", async () => {

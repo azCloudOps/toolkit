@@ -1,6 +1,6 @@
 // Network access for the Agent Lifecycle Audit: sign-in, Power Platform API,
 // Dataverse and Microsoft Graph. No dependencies.
-import { isGuid, normalizeAgent } from "../../src/agent-lifecycle.js";
+import { isAgentBuilder, isGuid, normalizeAgent } from "../../src/agent-lifecycle.js";
 
 export const PP = "https://api.powerplatform.com";
 const GRAPH = "https://graph.microsoft.com";
@@ -159,8 +159,13 @@ export function createClient({ fetch, token }) {
   }
 
   const sendMail = (payload) => call(GRAPH, `${GRAPH}/v1.0/me/sendMail`, { method: "POST", body: payload });
-  // 504 is documented as "still deleting in the background".
-  const deleteAgent = (env, id) => call(PP, `${PP}/copilotstudio/environments/${encodeURIComponent(env)}/bots/${id}/api/botAdminOperations?${API}`, { method: "DELETE", allow: [504] });
+  /** The Power Platform delete API supports only Agent Builder agents. Others are deleted as a Dataverse row. */
+  function deleteAgent({ id, environmentId, origin, createdIn }) {
+    // A gateway timeout leaves the outcome unknown. The caller checks the agent row either way.
+    const opts = { method: "DELETE", allow: [504] };
+    if (isAgentBuilder({ createdIn })) return call(PP, `${PP}/copilotstudio/environments/${encodeURIComponent(environmentId)}/bots/${id}/api/botAdminOperations?${API}`, opts);
+    return dv(origin, `bots(${id})`, opts);
+  }
   const agentGone = async (origin, id) => (await dv(origin, `bots(${id})?$select=botid`, { allow: [404] })).status === 404;
 
   return { listAgents, listEnvironments, probeEnvironment, agentEvidence, lookupOwner, sendMail, deleteAgent, agentGone };

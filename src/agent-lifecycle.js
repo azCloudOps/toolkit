@@ -36,6 +36,9 @@ export function checkConfig(input) {
 const time = (v) => { const t = v ? Date.parse(v) : NaN; return Number.isNaN(t) ? null : t; };
 const iso = (t) => (t == null ? null : new Date(t).toISOString());
 
+/** Channels are a preview field: a list, JSON text or one name. Null means not reported. */
+const channelList = (v) => (typeof v !== "string" ? v ?? null : v.startsWith("[") ? JSON.parse(v) : [v]);
+
 /** Read an inventory row. Properties can arrive nested, as JSON text or flattened as properties_x. */
 export function normalizeAgent(row) {
   const props = typeof row.properties === "string" ? JSON.parse(row.properties) : row.properties || {};
@@ -46,17 +49,25 @@ export function normalizeAgent(row) {
   return {
     id, environmentId, name: String(p("displayName") || p("schemaName") || id),
     ownerId: p("ownerId") || null, createdIn: p("createdIn") || "",
-    managed: [true, "true", 1].includes(p("isManaged")),
+    managed: [true, "true", 1].includes(p("isManaged")), channels: channelList(p("channels")),
     createdAt: iso(time(p("createdAt"))), publishedAt: iso(time(p("lastPublishedAt")))
   };
 }
+
+export const isAgentBuilder = (a) => /agent\s*builder/i.test(a.createdIn);
+
+/**
+ * Teams and Microsoft 365 Copilot are one channel, and Microsoft names it differently from page to page.
+ * Copilot conversations may be missing from the transcript table, so silence there proves nothing.
+ */
+const onCopilotChannel = (a) => (a.channels || []).some((c) => /teams|copilot|microsoft 365/i.test(c));
 
 /**
  * What the evidence says about use.
  *   active   conversation inside the window
  *   recent   created, edited or published inside the window
  *   unused   no conversation, and transcripts are proven to work there
- *   quiet    no conversation, but transcripts are not proven to work there
+ *   quiet    no conversation, but transcripts are not proven to work there or to cover its channels
  *   unknown  the evidence could not be read
  */
 export function usageStatus(agent, now, inactiveDays) {
@@ -65,8 +76,9 @@ export function usageStatus(agent, now, inactiveDays) {
   if ((time(lastChange(agent)) ?? -Infinity) >= since) return "recent";
   if (e.dataverse !== "present" || !e.fullAccess || e.error) return "unknown";
   // Agent Builder conversations are not written to the transcript table.
-  if (/agent\s*builder/i.test(agent.createdIn)) return "unknown";
-  return e.loggingProven && /copilot\s*studio/i.test(agent.createdIn) ? "unused" : "quiet";
+  if (isAgentBuilder(agent)) return "unknown";
+  const covered = !agent.publishedAt || (agent.channels && !onCopilotChannel(agent));
+  return e.loggingProven && covered && /copilot\s*studio/i.test(agent.createdIn) ? "unused" : "quiet";
 }
 
 export function lastChange(agent) {
@@ -101,6 +113,9 @@ export function contactFor(agent, config) {
   return { email: config.fallbackContact, kind: "fallback" };
 }
 
+/** May this agent be deleted when nobody replies? */
+const silenceDeletes = (agent, usage, config) => !onCopilotChannel(agent) && (usage === "unused" || config.deleteUnverifiedOnSilence);
+
 const OPEN = ["open", "delete-requested", "delete-failed"];
 
 /** The single place that decides what happens next to an agent. */
@@ -128,7 +143,7 @@ export function decide(agent, notice, config, now) {
   if (now < time(notice.deleteAfter)) return r("wait", `notice period ends ${notice.deleteAfter.slice(0, 10)}`);
   if (notice.status === "delete-requested" && now - time(notice.deleteRequestedAt) < DAY) return r("wait", "deletion already requested; waiting for it to finish");
   if (notice.answer === "delete") return r("delete", "contact confirmed it is not used");
-  if (notice.silenceDeletes && (c.usage === "unused" || config.deleteUnverifiedOnSilence)) return r("delete", "no reply within the notice period and no use found");
+  if (notice.silenceDeletes && silenceDeletes(agent, c.usage, config)) return r("delete", "no reply within the notice period and no use found");
   return r("needs-answer", "use could not be ruled out, so an explicit reply is required");
 }
 
@@ -139,7 +154,7 @@ export function newNotice(agent, decision, config, now) {
     agentId: agent.id, environmentId: agent.environmentId, environment: agent.environment || agent.environmentId, name: agent.name,
     version: decision.version, reasons: decision.reasons, usage: decision.usage, lastConversation: agent.evidence?.lastConversation || null,
     recipient: contact.email, contactKind: contact.kind,
-    silenceDeletes: decision.usage === "unused" || config.deleteUnverifiedOnSilence,
+    silenceDeletes: silenceDeletes(agent, decision.usage, config),
     notifiedAt: at, deleteAfter: iso(now + config.noticeDays * DAY), answer: null, status: "open"
   };
 }
@@ -157,7 +172,7 @@ export function buildEmail(recipient, notices, config) {
   const link = (word, x) => `<a href="mailto:${esc(encodeURIComponent(config.replyTo).replace("%40", "@"))}?subject=${encodeURIComponent(`${word} ${x.ref}`)}">${word} ${x.ref}</a>`;
   const rows = notices.map((x) => {
     const usage = x.usage === "unused" ? `No conversations found in the last ${config.inactiveDays} days`
-      : x.usage === "quiet" ? `No conversations found in the last ${config.inactiveDays} days, but transcript logging could not be confirmed` : "Usage could not be checked";
+      : x.usage === "quiet" ? `No conversations found in the last ${config.inactiveDays} days, but the record may be incomplete` : "Usage could not be checked";
     const outcome = x.silenceDeletes ? `Deleted on or after ${date} unless you reply KEEP` : `Deleted on or after ${date} only if you reply DELETE`;
     return `<tr>${[esc(x.name), esc(x.environment), esc(x.version), `${x.reasons.includes("orphan") ? "No active owner. " : ""}${usage}. ${why[x.contactKind]}`, outcome, `${link("KEEP", x)}<br>${link("DELETE", x)}`]
       .map((v) => `<td style="border:1px solid #c8d0da;padding:8px;vertical-align:top">${v}</td>`).join("")}</tr>`;
