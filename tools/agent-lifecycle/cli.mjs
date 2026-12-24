@@ -147,7 +147,7 @@ export async function run(argv, { fetch = globalThis.fetch, now = Date.now(), lo
     event("delete-requested", n);
     save();
     try {
-      await client.deleteAgent(agent.environmentId, agent.id);
+      await client.deleteAgent(agent);
       // A success code is not proof. Check the agent row before recording it as deleted.
       const gone = agent.origin ? await client.agentGone(agent.origin, agent.id).catch(() => false) : false;
       if (gone) { n.status = "deleted"; event("deleted", n); }
@@ -156,7 +156,7 @@ export async function run(argv, { fetch = globalThis.fetch, now = Date.now(), lo
       failures++;
       n.status = "delete-failed";
       event("delete-failed", n, e.message);
-      log(`Not deleted: ${agent.name}: ${e.message}`);
+      log(`Not deleted: ${agent.name}: ${e.message}${L.isAgentBuilder(agent) ? "" : ". Delete it by hand in Copilot Studio."}`);
     }
     save();
   }
